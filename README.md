@@ -23,7 +23,15 @@ That's a fundamentally different frame. vazr is built for developers who want su
 
 ## TUI Preview
 
-![vazr terminal UI preview](vazr_preview.png)
+![Vazr dry-run demo showing the scan results and confirming that no files were deleted](docs/vazr-demo.gif)
+
+Preview what you could reclaim without deleting or moving files:
+
+```bash
+npx @lechakrawarthy/vazr@latest --dry-run
+```
+
+[View the static terminal screenshot](vazr_preview.png).
 
 ---
 
