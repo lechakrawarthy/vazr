@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.6.0] — Unreleased
+## [1.6.0] — 2026-12-17
 
 The precision release: choose exactly what goes, and take it back if you were wrong.
 
@@ -19,7 +19,10 @@ The precision release: choose exactly what goes, and take it back if you were wr
 - `--only` and profiles now skip scans the selected categories don't need: `--only caches` went from 7m48s to 15s on a real machine
 - Plans are built and run in one place (`src/plan.js`), shared by the review screen and `--yes`
 
-## [1.5.0] — Unreleased
+### Security
+- Updated the locked `cross-spawn` dependency to 7.1.2 to address Windows command and argument injection advisories
+
+## [1.5.0] — Included in 1.6.0
 
 The trust release: vazr should never offer to delete something it can't justify.
 
@@ -88,7 +91,8 @@ The trust release: vazr should never offer to delete something it can't justify.
 - Move and delete functionality
 - Platform detection
 
-[Unreleased]: https://github.com/lechakrawarthy/vazr/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/lechakrawarthy/vazr/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/lechakrawarthy/vazr/compare/v1.4.0...v1.6.0
 [1.4.0]: https://github.com/lechakrawarthy/vazr/releases/tag/v1.4.0
 [1.3.2]: https://github.com/lechakrawarthy/vazr/releases/tag/v1.3.2
 [1.3.1]: https://github.com/lechakrawarthy/vazr/releases/tag/v1.3.1
