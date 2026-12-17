@@ -1,10 +1,10 @@
 # Contributing to vazr
 
-Thanks for considering a contribution. vazr is a small, focused tool — contributions should stay aligned with that.
+Check the open issues before starting work.
 
 ## Never opened a pull request before? Start here.
 
-You don't need git, Node.js, or a terminal for most issues labeled [`good first issue`](https://github.com/lechakrawarthy/vazr/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) — many of them are doc/text edits you can do entirely in the browser:
+You don't need git, Node.js, or a terminal for most issues labeled [`good first issue`](https://github.com/lechakrawarthy/vazr/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). You can make many documentation edits in the GitHub web editor.
 
 1. Open the file GitHub tells you to edit (the issue will link it, e.g. `README.md`).
 2. Click the pencil icon (✏️) in the top-right corner of the file to edit it in your browser.
@@ -12,11 +12,11 @@ You don't need git, Node.js, or a terminal for most issues labeled [`good first 
 4. Scroll down, add a short commit message, and choose **"Create a new branch and start a pull request."**
 5. Click **Propose changes**, then **Create pull request**.
 
-That's it — no install required. If a step in an issue doesn't make sense, comment on the issue and ask; that's normal, not a bother.
+If a step is unclear, ask on the issue.
 
-**Before you start:** comment on the issue (e.g. "I'd like to try this") so two people don't work on the same thing at once. If someone's already claimed it, look for another open `good first issue` — there's always more than one.
+**Before you start:** comment on the issue (e.g. "I'd like to try this") so two people don't work on the same thing at once. If someone is already working on it, pick another open issue.
 
-**If your PR hits a merge conflict** because someone else's change landed first: that's expected, especially during Hacktoberfest when several people grab similar issues. It's not a mistake on your part — ask for help in the PR and we'll sort it out together.
+If your pull request has a merge conflict and you need help, ask in the pull request.
 
 ## Getting started
 
@@ -42,7 +42,7 @@ node index.js --dry-run
 
 ## How to contribute
 
-1. Check open issues first — especially ones tagged `good first issue`
+1. Look for an open issue tagged `good first issue`
 2. Open an issue before starting significant work (saves time for both of us)
 3. Fork the repo and create a branch: `git checkout -b fix/your-description`
 4. Make your changes and test on your platform
@@ -50,8 +50,8 @@ node index.js --dry-run
 
 ## Code style
 
-- No transpilation — plain Node.js, CommonJS
-- Existing code style is the guide — match it
+- Use plain Node.js and CommonJS
+- Match the surrounding code style
 - Test your change with `--dry-run` before submitting
 
 ## Issues
