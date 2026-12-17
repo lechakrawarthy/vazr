@@ -23,7 +23,7 @@ That's a fundamentally different frame. vazr is built for developers who want su
 
 ## TUI Preview
 
-![Vazr dry-run demo showing the scan results and confirming that no files were deleted](docs/vazr-demo.gif)
+![Vazr dry-run demo showing the scan results and confirming that no files were deleted](https://raw.githubusercontent.com/lechakrawarthy/vazr/main/docs/vazr-demo.gif)
 
 Preview what you could reclaim without deleting or moving files:
 
@@ -31,7 +31,7 @@ Preview what you could reclaim without deleting or moving files:
 npx @lechakrawarthy/vazr@latest --dry-run
 ```
 
-[View the static terminal screenshot](vazr_preview.png).
+[View the static terminal screenshot](https://raw.githubusercontent.com/lechakrawarthy/vazr/main/vazr_preview.png).
 
 ---
 
