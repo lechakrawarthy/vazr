@@ -23,7 +23,9 @@ Es una perspectiva fundamentalmente diferente. vazr está diseñado para desarro
 
 ## Vista previa de la TUI
 
-![vista previa de la interfaz de terminal de vazr](https://raw.githubusercontent.com/lechakrawarthy/vazr/main/vazr_preview.png)
+![Demostración de vazr en modo de simulación, sin eliminar archivos](https://raw.githubusercontent.com/lechakrawarthy/vazr/main/docs/vazr-demo.gif)
+
+[Ver la captura de pantalla de la terminal](https://raw.githubusercontent.com/lechakrawarthy/vazr/main/vazr_preview.png).
 
 ---
 

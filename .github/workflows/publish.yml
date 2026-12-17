@@ -45,7 +45,30 @@ jobs:
             exit 1
           fi
 
+      - name: Check whether this release already exists on npm
+        id: registry
+        run: |
+          GIT_HEAD="$(git rev-parse HEAD)" node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
+          import { readFileSync } from 'node:fs';
+
+          const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          const url = `https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(version)}`;
+          const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+
+          if (response.status === 404) {
+            console.log('published=false');
+          } else {
+            if (!response.ok) throw new Error(`npm registry returned HTTP ${response.status}`);
+            const release = await response.json();
+            if (release.gitHead !== process.env.GIT_HEAD) {
+              throw new Error(`${name}@${version} already exists for a different commit`);
+            }
+            console.log('published=true');
+          }
+          NODE
+
       - name: Publish package
+        if: steps.registry.outputs.published == 'false'
         run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
