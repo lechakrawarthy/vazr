@@ -6,20 +6,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node.js >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen)]()
 
-> **Limpieza quirúrgica del disco para quienes saben lo que hacen.**
+Encuentra y revisa los archivos que ocupan espacio desde la terminal.
 
 **Enlaces rápidos:** [Características](#features) · [Inicio rápido](#quick-start) · [Referencia de la CLI](#cli-reference) · [Perfiles](#profiles-v13) · [Exportación](#export-v12) · [Configuración](#config-file) · [Contribuir](CONTRIBUTING.md)
 
 🌍 **Idiomas:** [English](README.md) (predeterminado) · Español
 
 ---
-
-## Por qué vazr
-
-Cualquier otro limpiador de disco pregunta *«¿cuánto puedo eliminar?»*
-vazr pregunta *«¿qué es lo que realmente no debería estar aquí?»*
-
-Es una perspectiva fundamentalmente diferente. vazr está diseñado para desarrolladores que quieren precisión quirúrgica, no una bomba que lo borre todo. Analiza por categorías, muestra un desglose antes de actuar, permite definir perfiles de limpieza reutilizables y exporta los resultados para pasarlos a otras herramientas. Valores predeterminados seguros. Cero sorpresas.
 
 ## Vista previa de la TUI
 
@@ -31,13 +24,13 @@ Es una perspectiva fundamentalmente diferente. vazr está diseñado para desarro
 
 ## Inicio rápido
 
-No es necesario instalar nada:
+Abre la revisión interactiva sin instalar Vazr globalmente.
 
 ```bash
 npx @lechakrawarthy/vazr@latest
 ```
 
-O instálalo globalmente:
+Para instalarlo globalmente, ejecuta estos comandos.
 
 ```bash
 npm install -g @lechakrawarthy/vazr
@@ -50,37 +43,37 @@ vazr
 
 ### Funciones principales
 
-* **TUI interactiva** — revisión mediante teclado con un desglose del tamaño en tiempo real antes de confirmar cualquier acción
-* **5 categorías de análisis** — archivos temporales/caché, descargas antiguas, archivos multimedia grandes, artefactos de desarrollo (node_modules, dist, .cache...), otros archivos grandes
-* **Eliminación segura de forma predeterminada** — los archivos eliminados van a la Papelera/Recycle Bin del sistema operativo; la eliminación permanente requiere `--force-delete` y escribir `DELETE` para confirmarla
-* **Mover a una unidad externa** — conserva la estructura original de carpetas en el destino
-* **`--dry-run`** — análisis y vista previa completos sin ningún efecto secundario
-* **Registro de auditoría** — registro con marcas de tiempo de cada operación en `~/.vazr/logs/cleanup.log`
-* **Multiplataforma** — Windows, macOS, Linux
+* **TUI interactiva**. Revisión mediante teclado con un desglose del tamaño en tiempo real antes de confirmar cualquier acción
+* **5 categorías de análisis**. Archivos temporales/caché, descargas antiguas, archivos multimedia grandes, artefactos de desarrollo (node_modules, dist, .cache...), otros archivos grandes
+* **Papelera**. Los archivos eliminados van a la papelera del sistema. Para eliminarlos definitivamente, usa `--force-delete` y escribe `DELETE`.
+* **Mover a una unidad externa**. Conserva la estructura original de carpetas en el destino
+* **`--dry-run`**. Muestra los resultados sin mover ni eliminar archivos.
+* **Registro de auditoría**. Registro con marcas de tiempo de cada operación en `~/.vazr/logs/cleanup.log`
+* **Multiplataforma**. Windows, macOS, Linux
 
-### v1.2 — Afilar la hoja
+### Resultados y exportación (v1.2)
 
-* **Resumen de categorías antes de la TUI** — muestra el tamaño total por categoría y su porcentaje antes de entrar en la revisión interactiva; primero la decisión estratégica, después la táctica
-* **Ordenar en la TUI** — pulsa `S` para recorrer los modos de ordenación (tamaño → nombre → cantidad); `--sort` establece el valor predeterminado
-* **`--export`** — exporta los resultados del análisis como JSON o CSV sin abrir la TUI; permite pasarlos a otras herramientas o guardarlos en un archivo
-* **Detección de antigüedad más inteligente** — las descargas antiguas ahora utilizan `max(mtime, atime)` para que los archivos abiertos recientemente no se marquen por error
-* **`--version` mejorado** — muestra `vazr/x.y.z node/vX platform/arch` para facilitar la depuración
+* **Resumen de categorías antes de la TUI**. Muestra el tamaño total por categoría y su porcentaje antes de entrar en la revisión interactiva.
+* **Ordenar en la TUI**. Pulsa `S` para recorrer los modos de ordenación (tamaño → nombre → cantidad); `--sort` establece el valor predeterminado
+* **`--export`**. Exporta los resultados en JSON o CSV sin abrir la TUI.
+* **Antigüedad de las descargas**. Vazr usa la fecha de modificación o acceso más reciente.
+* **`--version` mejorado**. Muestra `vazr/x.y.z node/vX platform/arch` para facilitar la depuración
 
-### v1.3 — Perfiles
+### Perfiles (v1.3)
 
-* **Perfiles con nombre** — guarda y reutiliza configuraciones de limpieza en `~/.vazr/profiles/`
-* **5 perfiles integrados** — `minimal`, `aggressive`, `media`, `dry-run`, `downloads` — sin configuración necesaria
-* **CLI de perfiles** — `vazr profile list / create / export / import / delete`
-* **Configuración local del proyecto** — coloca un `.vazr.json` en cualquier directorio y vazr lo aplica automáticamente; puedes incluirlo en un repositorio para que todo el equipo tenga el mismo comportamiento
-* **Indicador `--profile`** — `vazr --profile minimal` para aplicar cualquier perfil con nombre; las opciones explícitas de la CLI siempre tienen prioridad
+* **Perfiles con nombre**. Guarda y reutiliza configuraciones de limpieza en `~/.vazr/profiles/`
+* **5 perfiles integrados**. `minimal`, `aggressive`, `media`, `dry-run` y `downloads`.
+* **CLI de perfiles**. `vazr profile list / create / export / import / delete`
+* **Configuración local del proyecto**. Coloca un `.vazr.json` en cualquier directorio y vazr lo aplica automáticamente; puedes incluirlo en un repositorio para que todo el equipo tenga el mismo comportamiento
+* **Indicador `--profile`**. `vazr --profile minimal` para aplicar cualquier perfil con nombre; las opciones explícitas de la CLI siempre tienen prioridad
 
-### v1.4 — La actualización de rendimiento
+### Rendimiento del análisis (v1.4)
 
-* **Análisis ~1,5 veces más rápidos** — los análisis de artefactos de desarrollo, archivos multimedia grandes, archivos restantes y descargas antiguas recorrían anteriormente de forma independiente los mismos árboles de directorios (hasta 4 veces en una máquina con muchos repositorios); ahora utilizan un único recorrido unificado. Medido en una máquina de desarrollo real: ~58 % menos llamadas a `readdir`, ~50 % menos llamadas a `stat`
-* **Estimación del espacio en tiempo real** — la pantalla de análisis ahora muestra un total aproximado de `"~X reclaimable"` a medida que encuentra elementos, en lugar de mostrarlo solamente al terminar el análisis
-* **`--exclude <paths>`** — omite rutas específicas durante el análisis (separadas por comas, repetibles o configurables mediante `excludePaths` en un archivo de configuración); las rutas excluidas se eliminan del recorrido antes incluso de ser leídas, por lo que esto también acelera los análisis y no solo los filtra
-* **`--verbose`** — muestra exactamente qué raíces se están analizando, qué carpetas se marcan como artefactos de desarrollo y qué rutas se omiten
-* **Avisos de actualización** — un aviso de una sola línea, opcional, al final de una ejecución si hay una versión más reciente en npm; nunca bloquea un análisis y falla silenciosamente cuando no hay conexión
+* **Análisis ~1,5 veces más rápidos**. Los análisis de artefactos de desarrollo, archivos multimedia grandes, archivos restantes y descargas antiguas recorrían anteriormente de forma independiente los mismos árboles de directorios (hasta 4 veces en una máquina con muchos repositorios); ahora utilizan un único recorrido unificado. Medido en una máquina de desarrollo real: ~58 % menos llamadas a `readdir`, ~50 % menos llamadas a `stat`
+* **Estimación del espacio en tiempo real**. La pantalla de análisis ahora muestra un total aproximado de `"~X reclaimable"` a medida que encuentra elementos, en lugar de mostrarlo solamente al terminar el análisis
+* **`--exclude <paths>`**. Omite rutas específicas durante el análisis (separadas por comas, repetibles o configurables mediante `excludePaths` en un archivo de configuración); las rutas excluidas se eliminan del recorrido antes incluso de ser leídas, por lo que esto también acelera los análisis y no solo los filtra
+* **`--verbose`**. Muestra exactamente qué raíces se están analizando, qué carpetas se marcan como artefactos de desarrollo y qué rutas se omiten
+* **Avisos de actualización**. Un aviso de una sola línea, opcional, al final de una ejecución si hay una versión más reciente en npm; nunca bloquea un análisis y falla silenciosamente cuando no hay conexión
 
 ---
 
@@ -113,7 +106,7 @@ Options:
   --config <path>            Path to JSON config file
   --log-file <path>          Path to audit log file
   --dry-run                  Preview without touching anything
-  --force-delete             Permanent delete — bypasses Trash/Recycle Bin
+  --force-delete             Permanent delete. Bypasses Trash/Recycle Bin
   --min-media <mb>           Flag media files larger than N MB (default: 100)
   --min-large <mb>           Flag all files larger than N MB (default: 500)
   --old-days <days>          Flag downloads not accessed in N days (default: 60)
@@ -168,7 +161,7 @@ Los perfiles permiten definir una vez cómo quieres realizar la limpieza, guarda
 ### Perfiles integrados
 
 ```bash
-vazr --profile minimal      # temp + node_modules only — safe for everyday use
+vazr --profile minimal      # Solo archivos temporales y node_modules
 vazr --profile aggressive   # everything, lower thresholds
 vazr --profile media        # large media files only
 vazr --profile dry-run      # full scan, zero side effects
@@ -281,10 +274,10 @@ Orden de búsqueda de la configuración (de mayor a menor prioridad):
 
 ## Modelo de seguridad
 
-* **Las eliminaciones predeterminadas van a la Papelera/Recycle Bin** — puedes recuperar los errores
+* **Las eliminaciones predeterminadas van a la Papelera/Recycle Bin**. Puedes recuperar los errores
 * **`--force-delete`** omite la Papelera y requiere escribir `DELETE` en el mensaje de confirmación
-* **Rutas protegidas** — los directorios del sistema nunca se modifican independientemente de lo que contengan
-* **`--dry-run`** — cero efectos secundarios; analiza y muestra los resultados, pero no hace nada
+* **Rutas protegidas**. Los directorios del sistema nunca se modifican independientemente de lo que contengan
+* **`--dry-run`**. Cero efectos secundarios; analiza y muestra los resultados, pero no hace nada
 
 ---
 
@@ -315,7 +308,7 @@ vazr es de código abierto y acepta contribuciones.
 3. **Escribir código** → Lee [CONTRIBUTING.md](CONTRIBUTING.md) y después [DEVELOPMENT.md](DEVELOPMENT.md)
 4. **¿Es tu primera contribución?** → Busca las etiquetas de [good first issue](https://github.com/lechakrawarthy/vazr/issues?q=label%3A%22good+first+issue%22)
 
-**Problemas de seguridad** — infórmalos mediante [SECURITY.md](SECURITY.md), no mediante issues públicos.
+Informa de los problemas de seguridad según las instrucciones de [SECURITY.md](SECURITY.md).
 
 ---
 

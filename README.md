@@ -6,20 +6,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node.js >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen)]()
 
-> **Surgical disk cleanup for people who know what they're doing.**
+Find and review files that take up disk space from your terminal.
 
-**Quick Links:** [Features](#features) · [Quick Start](#quick-start) · [CLI Reference](#cli-reference) · [Profiles](#profiles-v13) · [Export](#export-v12) · [Config](#config-file) · [Contributing](CONTRIBUTING.md)
+**Quick Links:** [Features](#features) · [Quick Start](#quick-start) · [CLI Reference](#cli-reference) · [Profiles](#profiles-v13) · [Export](#export-v12) · [Config](#config-file) · [Contributing](CONTRIBUTING.md) · [First-run feedback](https://github.com/lechakrawarthy/vazr/discussions/45)
 
-🌍 **Languages:** English (default) · [Español](README.es.md) — want to add yours? Look for an issue labeled [`translation`](https://github.com/lechakrawarthy/vazr/issues?q=is%3Aissue+is%3Aopen+label%3Atranslation), or open one for a language that isn't listed.
+🌍 **Languages:** English · [Español](README.es.md). To contribute a translation, look for an issue labeled [`translation`](https://github.com/lechakrawarthy/vazr/issues?q=is%3Aissue+is%3Aopen+label%3Atranslation), or open one for a language that isn't listed.
 
 ---
-
-## Why vazr
-
-Every other disk cleaner asks *"how much can I delete?"*  
-vazr asks *"what actually shouldn't be here?"*
-
-That's a fundamentally different frame. vazr is built for developers who want surgical precision - not a blunt nuke. It scans by category, shows you a breakdown before you act, lets you define reusable cleanup profiles, and exports results to pipe into other tools. Safe defaults. Zero surprises.
 
 ## TUI Preview
 
@@ -37,13 +30,13 @@ npx @lechakrawarthy/vazr@latest --dry-run
 
 ## Quick Start
 
-No install needed:
+Open the interactive review without a global install.
 
 ```bash
 npx @lechakrawarthy/vazr@latest
 ```
 
-Or install globally:
+To install globally, run the following commands.
 
 ```bash
 npm install -g @lechakrawarthy/vazr
@@ -55,48 +48,48 @@ vazr
 ## Features
 
 ### Core
-- **Interactive TUI** - keyboard-driven review with live size breakdown before you commit to anything
-- **5 scan categories** - temp/cache, old downloads, large media, dev artifacts (node_modules, dist, .cache...), other large files
-- **Safe delete by default** - deletes go to OS Trash/Recycle Bin; permanent delete requires `--force-delete` and typing `DELETE` to confirm
-- **Move to external drive** - preserves original folder structure on the destination
-- **`--dry-run`** - full scan and preview with zero side effects
-- **Audit log** - timestamped record of every operation at `~/.vazr/logs/cleanup.log`
-- **Cross-platform** - Windows, macOS, Linux
+- **Interactive TUI**. Review files and sizes before confirming a cleanup.
+- **Scan categories**. Temp files and caches, old downloads, large media, developer artifacts, and other large files.
+- **Trash**. Deleted files go to Trash or Recycle Bin by default. Permanent deletion requires `--force-delete` and typing `DELETE`.
+- **Move to external drive**. Preserves original folder structure on the destination
+- **`--dry-run`**. Scan and review files without moving or deleting them.
+- **Audit log**. Timestamped record of every operation at `~/.vazr/logs/cleanup.log`
+- **Cross-platform**. Windows, macOS, Linux
 
-### v1.2 - Sharpen the Blade
-- **Category summary before TUI** - see total size per category and percentage share before entering the interactive review; strategic decision before tactical one
-- **Sort in TUI** - press `S` to cycle sort modes (size → name → count); `--sort` sets the default
-- **`--export`** - dump scan results as JSON or CSV without opening the TUI; pipe into other tools or save to file
-- **Smarter age detection** - old downloads now use `max(mtime, atime)` so recently-opened files aren't falsely flagged
-- **Enhanced `--version`** - reports `vazr/x.y.z node/vX platform/arch` for easier debugging
+### Scan results and exports (v1.2)
+- **Category summary before TUI**. See the total size and percentage for each category before opening the review.
+- **Sorting**. Press `S` to switch between size, name, and count. Set the initial sort with `--sort`.
+- **`--export`**. Write scan results as JSON or CSV without opening the TUI.
+- **Download age**. Vazr uses the later of the modification and access times to identify old downloads.
+- **`--version`**. Shows the Vazr version, Node.js version, and platform.
 
-### v1.3 - Profiles
-- **Named profiles** - save and reuse cleanup configurations in `~/.vazr/profiles/`
-- **5 built-in profiles** - `minimal`, `aggressive`, `media`, `dry-run`, `downloads` - zero setup needed
-- **Profile CLI** - `vazr profile list / create / export / import / delete`
-- **Project-local config** - drop a `.vazr.json` in any directory and vazr auto-applies it; commit it to a repo so the whole team gets the same behavior
-- **`--profile`** flag - `vazr --profile minimal` to apply any named profile; explicit CLI flags always win
+### Profiles (v1.3)
+- **Named profiles**. Save and reuse cleanup configurations in `~/.vazr/profiles/`
+- **5 built-in profiles**. `minimal`, `aggressive`, `media`, `dry-run`, and `downloads`.
+- **Profile CLI**. `vazr profile list / create / export / import / delete`
+- **Project-local config**. Drop a `.vazr.json` in any directory and vazr auto-applies it; commit it to a repo so the whole team gets the same behavior
+- **`--profile`** flag. `vazr --profile minimal` to apply any named profile; explicit CLI flags always win
 
-### v1.4 - The Performance Update
-- **~1.5x faster scans** - the dev-artifacts, large-media, catch-all, and old-downloads scans used to independently re-walk the same directory trees (up to 4x over on a repo-heavy machine); they're now one unified pass. Measured on a real dev machine: ~58% fewer `readdir` calls, ~50% fewer `stat` calls
-- **Live space estimate** - the scan screen now shows a running "~X reclaimable" total as it finds things, instead of only revealing it once scanning finishes
-- **`--exclude <paths>`** - skip specific paths during scanning (comma-separated, repeatable, or set `excludePaths` in a config file); excluded paths are pruned before they're even read, so this speeds up scans too, not just filters them
-- **`--verbose`** - see exactly which roots are being scanned, which folders get flagged as dev artifacts, and which paths get skipped
-- **Update notices** - a one-line, opt-out nudge at the end of a run if a newer version is on npm; never blocks a scan, fails silently offline
+### Scan performance (v1.4)
+- **Single scan pass**. Developer artifacts, media, large files, and old downloads share one pass. On the test machine, the scan ran about 1.5 times as fast.
+- **Live space estimate**. The scan screen now shows a running "~X reclaimable" total as it finds things, instead of only revealing it once scanning finishes
+- **`--exclude <paths>`**. Skip directory trees with a comma-separated list, repeated flags, or `excludePaths` in the config file.
+- **`--verbose`**. See exactly which roots are being scanned, which folders get flagged as dev artifacts, and which paths get skipped
+- **Update notices**. An optional notice at the end of a run tells you when npm has a newer version.
 
-### v1.5 - The Trust Update
-- **Project-aware detection** - a `node_modules`, `build/`, `target/`, `bin/`… folder is only flagged when its project proves what it is (`package.json`, `Cargo.toml`, `*.csproj`, `pyvenv.cfg`…). Your hand-made `Documents/build` folder is never a candidate
-- **Idle vs. active projects** - vazr reads each project's last activity (files + git index) and only pre-selects artifacts from projects idle for 30+ days. The repo you're working in today stays untouched unless you ask. Tune with `--stale-days`
-- **More ecosystems** - .NET, Python virtualenvs and tool caches, Angular, Dart/Flutter, Swift, Elixir, Haskell, Zig; each artifact is tagged with its ecosystem in exports
-- **Last-line safety check** - every delete/move refuses filesystem roots, your home folder, scan roots, and system directories, even in a dry run
-- **Script-safe `--export`** - never prompts, and stdout is only the report, so `vazr --export json > report.json` works in CI and pipes
+### Developer artifact detection (v1.5)
+- **Project-aware detection**. A `node_modules`, `build/`, `target/`, `bin/`… folder is only flagged when its project proves what it is (`package.json`, `Cargo.toml`, `*.csproj`, `pyvenv.cfg`…). A folder such as `Documents/build` needs a matching project marker to qualify.
+- **Idle vs. active projects**. Vazr reads each project's last activity (files + git index) and only pre-selects artifacts from projects idle for 30+ days. Artifacts from active projects start unselected. Set the idle threshold with `--stale-days`.
+- **More ecosystems**. .NET, Python virtualenvs and tool caches, Angular, Dart/Flutter, Swift, Elixir, Haskell, Zig; each artifact is tagged with its ecosystem in exports
+- **Protected paths**. Vazr refuses to move or delete filesystem roots, your home folder, scan roots, and system directories.
+- **Export for scripts**. `vazr --export json > report.json` writes only the report to stdout.
 
-### v1.6 - The Precision Update
-- **Pick individual items** - press `→` on any category to see its items largest-first and toggle them one by one; dev artifacts show their ecosystem and how long the project has been idle
-- **Undo** - every run is journaled to `~/.vazr/history`. `vazr undo` moves files back where they came from (and tells you where deleted items went); `vazr history` lists recent runs
-- **Tool caches** - npm, pnpm, Yarn, pip, Cargo, Gradle, NuGet, Go, Playwright/Puppeteer browsers, Xcode DerivedData, sized and listed in their own category (never pre-selected)
-- **Unattended runs** - `vazr --only temp,devArt --yes` cleans without the TUI for cron/Task Scheduler; it needs `--only` or `--profile`, refuses `--force-delete`, and exits 2 if anything failed
-- **Faster focused runs** - `--only` and profiles skip the scans they don't need (`--only caches`: 7m48s → 15s on a real machine)
+### Item selection and cleanup history (v1.6)
+- **Item selection**. Press `→` on a category to see its files by size. Use Space to change the selection.
+- **Cleanup history**. `vazr history` lists recent runs. `vazr undo` restores moves and tells you where deleted files went.
+- **Tool caches**. Caches for npm, pnpm, Yarn, pip, Cargo, Gradle, NuGet, Go, Playwright, Puppeteer, and Xcode appear in a category you can select.
+- **Unattended runs**. `vazr --only temp,devArt --yes` cleans without the TUI for cron/Task Scheduler; it needs `--only` or `--profile`, refuses `--force-delete`, and exits 2 if anything failed
+- **Focused scans**. `--only` and profiles scan only the requested categories.
 
 ---
 
@@ -183,8 +176,8 @@ Commands:
 | Temp & Cache | OS temp dirs, browser cache, npm cache | Delete |
 | Old Downloads | Files in Downloads not accessed in N days | Move to drive |
 | Large Media | mp4, mkv, iso, avi, mov… above size threshold | Move to drive |
-| Dev Artifacts — idle | node_modules, target, build, .venv, bin/obj… in projects idle 30d+ (only when a project marker proves it) | Delete (pre-selected) |
-| Dev Artifacts — active | the same, in projects touched recently | Delete (not pre-selected) |
+| Dev Artifacts (idle) | node_modules, target, build, .venv, bin/obj… in projects idle 30d+ (only when a project marker proves it) | Delete (pre-selected) |
+| Dev Artifacts (active) | the same, in projects touched recently | Delete (not pre-selected) |
 | Tool Caches | npm, pnpm, Yarn, pip, Cargo, Gradle, NuGet, Go, Playwright, Xcode DerivedData | Delete (not pre-selected) |
 | Other Large Files | Catch-all for large files not caught above | Move to drive |
 
@@ -270,7 +263,7 @@ JSON output shape:
   "categories": [
     {
       "key": "devArt",
-      "label": "Dev Artifacts — idle 30d+",
+      "label": "Dev Artifacts \u2014 idle 30d+",
       "count": 12,
       "totalSizeBytes": 4294967296,
       "items": [{
@@ -315,11 +308,11 @@ Config search order (highest priority first):
 
 ## Safety Model
 
-- **Default deletes go to Trash/Recycle Bin** - you can recover mistakes
-- **`vazr undo`** - moves files from the last run back to where they were; never overwrites anything new at the original path
+- **Default deletes go to Trash/Recycle Bin**. You can recover mistakes
+- **`vazr undo`**. Moves files from the last run back to where they were; never overwrites anything new at the original path
 - **`--force-delete`** bypasses the Trash and requires typing `DELETE` at a confirmation prompt
-- **Protected paths** - system directories are never touched regardless of what's in them
-- **`--dry-run`** - zero side effects; scans and shows results, does nothing
+- **Protected paths**. System directories are never touched regardless of what's in them
+- **`--dry-run`**. Shows the results without moving or deleting files.
 
 ---
 
@@ -350,7 +343,7 @@ vazr is open source and welcomes contributions.
 3. **Write code** → Read [CONTRIBUTING.md](CONTRIBUTING.md) then [DEVELOPMENT.md](DEVELOPMENT.md)
 4. **First contribution?** → Look for [good first issue](https://github.com/lechakrawarthy/vazr/issues?q=label%3A%22good+first+issue%22) labels
 
-**Security issues** - please report via [SECURITY.md](SECURITY.md), not public issues.
+Report security issues using [SECURITY.md](SECURITY.md).
 
 ---
 
