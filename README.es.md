@@ -8,7 +8,7 @@
 
 > **Limpieza quirúrgica del disco para quienes saben lo que hacen.**
 
-**Enlaces rápidos:** [Características](#features) · [Inicio rápido](#quick-start) · [Referencia de la CLI](#cli-reference) · [Perfiles](#profiles-v13) · [Exportación](#export-v12) · [Configuración](#config-file) · [Contribuir](CONTRIBUTING.md)
+**Enlaces rápidos:** [Características](#features) · [Inicio rápido](#quick-start) · [Referencia de la CLI](#cli-reference) · [Perfiles](#profiles-v13) · [Exportación](#export-v12) · [Configuración](#config-file) · [Contribuir](CONTRIBUTING.md) · [Comentarios sobre la primera prueba](https://github.com/lechakrawarthy/vazr/discussions/45)
 
 🌍 **Idiomas:** [English](README.md) (predeterminado) · Español
 
@@ -309,7 +309,7 @@ Cada operación se registra en `~/.vazr/logs/cleanup.log` con marcas de tiempo. 
 vazr es de código abierto y acepta contribuciones.
 
 1. **Informar de errores** → [Abrir un issue](https://github.com/lechakrawarthy/vazr/issues)
-2. **Sugerir funciones** → [Iniciar una discusión](https://github.com/lechakrawarthy/vazr/discussions)
+2. **Sugerir funciones** → [Iniciar una discusión](https://github.com/lechakrawarthy/vazr/discussions) · [Compartir comentarios](https://github.com/lechakrawarthy/vazr/discussions/45)
 3. **Escribir código** → Lee [CONTRIBUTING.md](CONTRIBUTING.md) y después [DEVELOPMENT.md](DEVELOPMENT.md)
 4. **¿Es tu primera contribución?** → Busca las etiquetas de [good first issue](https://github.com/lechakrawarthy/vazr/issues?q=label%3A%22good+first+issue%22)
 

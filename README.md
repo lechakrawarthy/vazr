@@ -8,7 +8,7 @@
 
 > **Surgical disk cleanup for people who know what they're doing.**
 
-**Quick Links:** [Features](#features) · [Quick Start](#quick-start) · [CLI Reference](#cli-reference) · [Profiles](#profiles-v13) · [Export](#export-v12) · [Config](#config-file) · [Contributing](CONTRIBUTING.md)
+**Quick Links:** [Features](#features) · [Quick Start](#quick-start) · [CLI Reference](#cli-reference) · [Profiles](#profiles-v13) · [Export](#export-v12) · [Config](#config-file) · [Contributing](CONTRIBUTING.md) · [First-run feedback](https://github.com/lechakrawarthy/vazr/discussions/45)
 
 🌍 **Languages:** English (default) · [Español](README.es.md) — want to add yours? Look for an issue labeled [`translation`](https://github.com/lechakrawarthy/vazr/issues?q=is%3Aissue+is%3Aopen+label%3Atranslation), or open one for a language that isn't listed.
 
@@ -311,7 +311,7 @@ Every operation is logged to `~/.vazr/logs/cleanup.log` with timestamps. Overrid
 vazr is open source and welcomes contributions.
 
 1. **Report bugs** → [Open an issue](https://github.com/lechakrawarthy/vazr/issues)
-2. **Suggest features** → [Start a discussion](https://github.com/lechakrawarthy/vazr/discussions)
+2. **Suggest features** → [Start a discussion](https://github.com/lechakrawarthy/vazr/discussions) · [Share first-run feedback](https://github.com/lechakrawarthy/vazr/discussions/45)
 3. **Write code** → Read [CONTRIBUTING.md](CONTRIBUTING.md) then [DEVELOPMENT.md](DEVELOPMENT.md)
 4. **First contribution?** → Look for [good first issue](https://github.com/lechakrawarthy/vazr/issues?q=label%3A%22good+first+issue%22) labels
 
