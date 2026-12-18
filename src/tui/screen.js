@@ -29,7 +29,7 @@ class Screen {
   }
 
   flush() {
-    process.stdout.write(ESC.home + this._buf.join('\n') + ESC.eraseDown);
+    process.stdout.write(ESC.home + this._buf.join(ESC.eraseRight + '\n') + ESC.eraseDown);
     this._buf = [];
     this._lastFlush = Date.now();
   }
