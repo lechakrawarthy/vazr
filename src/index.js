@@ -424,8 +424,6 @@ async function run(options = {}) {
   console.log();
 
   // ── REVIEW ────────────────────────────────────────────────────
-  // runReview handles its own alt-screen + raw mode lifecycle
-
   const plan = await runReview(screen, version, visibleCategories, { ...flags, sortBy });
 
   if (!plan) {
@@ -435,6 +433,7 @@ async function run(options = {}) {
   }
 
   if (plan.length === 0) {
+    exitCleanup();
     console.log('\n  ' + tok.muted('Nothing to do. Exiting.\n'));
     return;
   }
@@ -444,6 +443,7 @@ async function run(options = {}) {
   if (!dryRun && hasDeletes && forceDelete) {
     const ok = await confirmForceDelete(screen, version);
     if (!ok) {
+      exitCleanup();
       console.log('\n  ' + tok.muted('Cancelled. Nothing was changed.\n'));
       logger.info('cleanup_cancelled_force_delete_guard');
       return;
@@ -451,27 +451,48 @@ async function run(options = {}) {
   }
 
   // ── EXECUTE ───────────────────────────────────────────────────
-  process.stdout.write(ESC.altOn + ESC.hideCursor);
-
   const journal = history.createJournal();
   cleanupController = new AbortController();
   const { signal } = cleanupController;
+  const startedAt = Date.now();
+  let progress;
   let lastDraw = 0;
-  const totals = await runPlan(plan, {
-    destRoot,
-    dryRun,
-    forceDelete,
-    logger,
-    journal,
-    signal,
-    onProgress: (label, action, done, total) => {
-      const now = Date.now();
-      if (done !== 1 && done !== total && now - lastDraw < 80) return;
-      lastDraw = now;
-      screen.renderExecute(version, label, action, done, total);
-      screen.flush();
-    },
-  });
+  const drawProgress = () => {
+    if (!progress) return;
+    lastDraw = Date.now();
+    const { label, action, done, total } = progress;
+    screen.renderExecute(version, label, action, done, total, {
+      elapsedSeconds: Math.floor((lastDraw - startedAt) / 1000),
+      stopping: signal.aborted,
+      dryRun,
+    });
+    screen.flush();
+  };
+
+  const refresh = setInterval(drawProgress, 1000);
+  signal.addEventListener('abort', drawProgress, { once: true });
+  let totals;
+  try {
+    totals = await runPlan(plan, {
+      destRoot,
+      dryRun,
+      forceDelete,
+      logger,
+      journal,
+      signal,
+      onStep: ({ label, action, items }) => {
+        progress = { label, action, done: 0, total: items.length };
+        drawProgress();
+      },
+      onProgress: (_label, _action, done, total) => {
+        progress.done = done;
+        if (done === total || Date.now() - lastDraw >= 80) drawProgress();
+      },
+    });
+  } finally {
+    clearInterval(refresh);
+    signal.removeEventListener('abort', drawProgress);
+  }
 
   let runId = null;
   if (!dryRun) {
@@ -502,9 +523,7 @@ async function run(options = {}) {
   // Wait for keypress before exiting
   enableRaw();
   await nextKey();
-  disableRaw();
-
-  process.stdout.write(ESC.altOff + ESC.showCursor);
+  exitCleanup();
 
   if (runId && totals.moved > 0) {
     console.log('\n  ' + tok.muted('Changed your mind? ') + chalk.cyan('vazr undo') + tok.muted(' moves everything back.'));
