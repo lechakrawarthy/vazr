@@ -57,15 +57,17 @@ function buildPlan(categories, checked, excluded, destAvailable) {
  * Executes a plan category by category.
  * @param {ReturnType<typeof buildPlan>} plan
  * @param {{ destRoot?: string, dryRun?: boolean, forceDelete?: boolean, logger?: object, journal?: object,
+ *           onStep?: (step: object) => void,
  *           onProgress?: (label: string, action: string, done: number, total: number) => void, signal?: AbortSignal }} opts
  * @returns {Promise<{ done: number, skipped: number, moved: number }>}
  */
 async function runPlan(plan, opts = {}) {
-  const { destRoot, dryRun = false, forceDelete = false, logger, journal, onProgress, signal } = opts;
+  const { destRoot, dryRun = false, forceDelete = false, logger, journal, onStep, onProgress, signal } = opts;
   const totals = { done: 0, skipped: 0, moved: 0 };
 
   for (const step of plan) {
     if (signal?.aborted) break;
+    onStep?.(step);
     const result = await executor.execute(step.items, step.action, step.isDir, {
       destRoot: step.action === 'move' ? moveDestination(step.key, destRoot) : null,
       dryRun,

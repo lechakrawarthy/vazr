@@ -60,9 +60,15 @@ test('runPlan executes only the planned items', async () => {
   const categories = [{ key: 'temp', label: 'Temp', count: 2, defaultAction: 'Delete', isDir: false,
     items: [{ path: keep, size: 1 }, { path: drop, size: 1 }] }];
   const plan = buildPlan(categories, new Set(['temp']), new Map([['temp', new Set([keep])]]), false);
-  const totals = await runPlan(plan, { forceDelete: true });
+  const events = [];
+  const totals = await runPlan(plan, {
+    forceDelete: true,
+    onStep: (step) => events.push(['start', step.items.length, fs.existsSync(drop)]),
+    onProgress: (_label, _action, done) => events.push(['progress', done, fs.existsSync(drop)]),
+  });
 
   assert.deepEqual(totals, { done: 1, skipped: 0, moved: 0 });
+  assert.deepEqual(events, [['start', 1, true], ['progress', 1, false]]);
   assert.ok(fs.existsSync(keep), 'excluded item must survive');
   assert.ok(!fs.existsSync(drop));
 });

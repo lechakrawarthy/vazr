@@ -69,7 +69,8 @@ async function pickItems(screen, version, cat, skip, checked) {
 
 /**
  * Run the interactive review screen. Resolves to the confirmed plan, or null if
- * the user cancelled.
+ * the user cancelled. A confirmed plan keeps the alternate screen open for
+ * execution.
  * @param {import('./screen').Screen} screen
  * @param {string} version
  * @param {Array<object>} categories
@@ -160,7 +161,7 @@ async function runReview(screen, version, categories, flags) {
   }
 
   disableRaw();
-  process.stdout.write(ESC.altOff + ESC.showCursor);
+  if (!confirmed) process.stdout.write(ESC.altOff + ESC.showCursor);
 
   return confirmed ? plan : null;
 }
@@ -172,16 +173,21 @@ async function runReview(screen, version, categories, flags) {
  * @returns {Promise<boolean>}
  */
 async function confirmForceDelete(screen, version) {
-  process.stdout.write(ESC.altOn + ESC.hideCursor);
   screen.renderForceDelete(version);
-  process.stdout.write(ESC.altOff + ESC.showCursor);
+  process.stdout.write(ESC.showCursor);
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await new Promise(resolve =>
-    rl.question('\n  ' + tok.dangerBold('Type DELETE to confirm: '), resolve)
-  );
-  rl.close();
-  return answer.trim() === 'DELETE';
+  try {
+    const answer = await new Promise(resolve => {
+      rl.once('SIGINT', () => resolve(''));
+      rl.once('close', () => resolve(''));
+      rl.question('\n\n  ' + tok.dangerBold('Type DELETE to confirm: '), resolve);
+    });
+    return answer.trim() === 'DELETE';
+  } finally {
+    rl.close();
+    process.stdout.write(ESC.hideCursor);
+  }
 }
 
 module.exports = { runReview, confirmForceDelete, withSelection };

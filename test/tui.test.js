@@ -55,3 +55,15 @@ test('renderItems marks left-out items and totals the rest', () => {
   assert.match(text, /3\.00 MB/);
   assert.match(text, /Node · idle 45d/);
 });
+
+test('cleanup progress is readable before the first item completes in a small terminal', () => {
+  const screen = new Screen();
+  Object.defineProperty(screen, 'W', { get: () => 48 });
+  Object.defineProperty(screen, 'H', { get: () => 8 });
+  screen.renderExecute('x', 'Temp & Cache', 'delete', 0, 200, { elapsedSeconds: 62 });
+  const text = screen._buf.map(line => line.replace(ANSI_RE, '')).join('\n');
+  assert.match(text, /DELETING {2}Temp & Cache/);
+  assert.match(text, /0 \/ 200/);
+  assert.match(text, /Elapsed 1m 2s/);
+  assert.match(text, /Ctrl\+C to stop/);
+});
