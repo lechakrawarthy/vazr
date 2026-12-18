@@ -6,6 +6,7 @@ const chalk = require('chalk');
 const ESC = {
   home: '\x1b[H',
   eraseDown: '\x1b[J',
+  eraseRight: '\x1b[K',
   hideCursor: '\x1b[?25l',
   showCursor: '\x1b[?25h',
   altOn: '\x1b[?1049h',

@@ -5,9 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.5.0] — Unreleased
+## [1.6.3] (2026-12-18)
 
-The trust release: vazr should never offer to delete something it can't justify.
+### Fixed
+- Keep the cleanup screen visible after confirmation. Show progress and elapsed time while waiting for the first file operation.
+- Show when cancellation is waiting for the current operation to finish.
+
+## [1.6.2] (2026-12-18)
+
+### Fixed
+- Send selected Windows files to the Recycle Bin in batches. In a test with 300 disposable files, cleanup took 5.1 seconds instead of 169 seconds.
+- Report the outcome of each file when part of a batch fails.
+- Stop starting new cleanup work on Ctrl+C and save completed operations to history.
+
+## [1.6.1] (2026-12-17)
+
+### Fixed
+- Show the animated dry-run demo in the npm README and the Spanish README.
+
+## [1.6.0] (2026-12-17)
+
+### Added
+- **Item picker.** `→` (or `Tab`) on a category lists its items largest-first; `Space` toggles one, `A` all or none, `←` goes back. The category row then shows only what is still selected, e.g. `Temp & Cache (12/40)`, and only those items are processed
+- **Undo.** Every real run is journaled to `~/.vazr/history` (newest 20 kept). `vazr undo [id]` moves files back where they came from, never overwriting anything new at the original path, and says where deleted items went. `vazr history` lists runs
+- **Tool Caches category:** npm, pnpm store, Yarn, pip, Go build cache, Cargo registry and sources, Gradle, NuGet, Playwright and Puppeteer browsers, Xcode DerivedData. Never pre-selected. `~/.m2` and `~/go/pkg/mod` are deliberately left alone
+- **Unattended runs:** `--yes` with `--only <keys>` or `--profile` cleans without the TUI or prompts, records the run for undo, and exits 2 if anything failed. It refuses `--force-delete`
+
+### Changed
+- `--only` and profiles now skip scans the selected categories don't need: `--only caches` went from 7m48s to 15s on a real machine
+- Plans are built and run in one place (`src/plan.js`), shared by the review screen and `--yes`
+
+### Security
+- Updated the locked `cross-spawn` dependency to 7.1.2 to address Windows command and argument injection advisories
+
+## [1.5.0] (Included in 1.6.0)
 
 ### Added
 - **Project-aware dev artifacts.** A folder is only flagged when its project proves what it is: `node_modules` needs a `package.json` beside it, `target/` needs `Cargo.toml`/`pom.xml`/`build.sbt`, `build/` needs a Node/Gradle/Flutter/CMake/Python project, `.venv` needs a `pyvenv.cfg` inside, and so on. A hand-made `Documents/build` or `Taxes/out` folder is no longer a candidate for deletion
@@ -25,30 +56,30 @@ The trust release: vazr should never offer to delete something it can't justify.
 - `vazr profile import -` now reads stdin on Windows
 - Running the interactive mode without a terminal now explains what to do instead of hanging
 
-## [1.4.0] — 2026-09-11
+## [1.4.0] (2026-09-11)
 
 ### Changed
-- **Scan performance:** replaced four separate, overlapping filesystem walks (dev artifacts, large media, catch-all large files, old downloads) with a single unified pass over the same directory trees. Measured on a real dev machine: ~58% fewer `readdir` calls, ~50% fewer `stat` calls, and roughly 1.5x faster wall-clock scans — the gap widens further on machines with several large `node_modules` trees, since those no longer get re-walked three times over
+- **Scan performance.** Developer artifacts, media, large files, and old downloads share a single pass. On the test machine, it used about 58% fewer `readdir` calls and 50% fewer `stat` calls, and ran about 1.5 times as fast.
 - A large file inside a matched dev-artifact folder (e.g. a big binary in `node_modules`) is now reflected once, in that folder's total, instead of also being separately listed under "Other Large Files"
 - The scan screen now shows a live "~X reclaimable" estimate that updates as the scan runs, instead of only revealing the total once scanning finishes
 
 ### Added
-- `--exclude <paths>` — skip specific paths during scanning (comma-separated, repeatable, also settable via config file `excludePaths`). Excluded directories are pruned before they're even read, so this is a real performance lever too, not just filtering
-- `--verbose` — prints which roots are being scanned, which artifact folders are matched, and which paths get skipped, to stderr
+- `--exclude <paths>` skips directories during the scan. Use a comma-separated list, repeat the flag, or set `excludePaths` in the config file.
+- `--verbose` prints scan roots, matched artifacts, and skipped paths to stderr.
 - Non-blocking, opt-out update check: prints a one-line notice at the end of a run if a newer version is published to npm. Never delays scanning, fails silently offline, and respects `CI`/`NO_UPDATE_NOTIFIER` env vars and `--no-update-check`
 
-## [1.3.2] — 2026-08-15
+## [1.3.2] (2026-08-15)
 
 ### Changed
 - Updated the README quick-start command to prefer `npx @lechakrawarthy/vazr@latest` so npm docs point readers at the newest published release
 
-## [1.3.1] — 2026-08-06
+## [1.3.1] (2026-08-06)
 
 ### Fixed
 - Root CLI option runs (for example, --dry-run, --target, --export) no longer fall back to help output when no subcommand is provided
 - Added a root Commander action so option-only invocations correctly continue into main scan flow
 
-## [1.1.0] — 2026-05-13
+## [1.1.0] (2026-05-13)
 
 ### Added
 - Async scanner with 16-slot concurrency limiter for improved I/O performance
@@ -65,7 +96,7 @@ The trust release: vazr should never offer to delete something it can't justify.
 - Improved error handling for missing or unavailable target drives
 - Better handling of permission-denied errors during scans
 
-## [1.0.4] — 2026-04-04
+## [1.0.4] (2026-04-04)
 
 ### Added
 - Initial npm release
@@ -74,7 +105,9 @@ The trust release: vazr should never offer to delete something it can't justify.
 - Move and delete functionality
 - Platform detection
 
-[Unreleased]: https://github.com/lechakrawarthy/vazr/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/lechakrawarthy/vazr/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/lechakrawarthy/vazr/compare/v1.6.0...v1.6.1
+[1.6.0]: https://github.com/lechakrawarthy/vazr/compare/v1.4.0...v1.6.0
 [1.4.0]: https://github.com/lechakrawarthy/vazr/releases/tag/v1.4.0
 [1.3.2]: https://github.com/lechakrawarthy/vazr/releases/tag/v1.3.2
 [1.3.1]: https://github.com/lechakrawarthy/vazr/releases/tag/v1.3.1

@@ -2,9 +2,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const _trashModule = require('trash');
-const trash = _trashModule.default || _trashModule;
 const platform = require('./platform');
+const { recycleWindowsFiles } = require('./windows-trash');
+
+async function trash(paths) {
+  const { default: recycle } = await import('trash');
+  return recycle(paths, { glob: false });
+}
 
 function ensureDir(dirPath) {
   if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
@@ -16,7 +20,7 @@ function ensureDir(dirPath) {
  * @param {string} src - Source path
  * @param {string} destRoot - Destination root directory
  * @param {boolean} isDir - Whether src is a directory
- * @returns {{ ok: boolean, reason?: string }}
+ * @returns {{ ok: boolean, dest?: string, reason?: string }}
  */
 function movePath(src, destRoot, isDir) {
   try {
@@ -42,7 +46,7 @@ function movePath(src, destRoot, isDir) {
         throw renameErr;
       }
     }
-    return { ok: true };
+    return { ok: true, dest };
   } catch (err) {
     return { ok: false, reason: err.message };
   }
@@ -95,39 +99,16 @@ async function trashPath(targetPath) {
  * @param {Array<{path: string, size: number}>} items
  * @param {'delete' | 'move'} action
  * @param {boolean} isDir - Whether items are directories
- * @param {{ destRoot?: string, dryRun?: boolean, forceDelete?: boolean, logger?: object, onItem?: (r: object) => void }} opts
+ * @param {{ destRoot?: string, dryRun?: boolean, forceDelete?: boolean, logger?: object, onItem?: (r: object) => void, signal?: AbortSignal }} opts
  * @returns {Promise<{ done: number, skipped: number }>}
  */
 async function execute(items, action, isDir, opts = {}) {
-  const { destRoot, dryRun = false, forceDelete = false, logger, onItem } = opts;
+  const { destRoot, dryRun = false, forceDelete = false, logger, onItem, signal } = opts;
   let done = 0; let skipped = 0;
 
   const checkRemovable = platform.makeRemovableCheck();
 
-  for (const item of items) {
-    let result;
-    const guard = checkRemovable(item.path);
-
-    if (!guard.ok) {
-      // Checked even in dry-run so the preview reports exactly what a real run would do.
-      result = guard;
-    } else if (dryRun) {
-      result = { ok: true, dryRun: true };
-    } else if (action === 'delete') {
-      // Default behavior is safe delete via OS recycle bin/trash.
-      result = forceDelete
-        ? (isDir ? deleteDir(item.path) : deleteFile(item.path))
-        : await trashPath(item.path);
-    } else if (action === 'move') {
-      if (!destRoot) {
-        result = { ok: false, reason: 'No destination drive set' };
-      } else {
-        result = movePath(item.path, destRoot, isDir);
-      }
-    } else {
-      result = { ok: false, reason: 'Unknown action: ' + action };
-    }
-
+  function report(item, result) {
     if (result.ok) done++;
     else skipped++;
 
@@ -140,6 +121,39 @@ async function execute(items, action, isDir, opts = {}) {
     }
 
     if (onItem) onItem({ item, result, done, skipped });
+  }
+
+  if (process.platform === 'win32' && action === 'delete' && !isDir && !dryRun && !forceDelete) {
+    await recycleWindowsFiles(items, { checkRemovable, recycle: trash, report, signal });
+    return { done, skipped };
+  }
+
+  for (const item of items) {
+    if (signal?.aborted) break;
+    let result;
+    const guard = checkRemovable(item.path);
+
+    if (!guard.ok) {
+      // Checked even in dry-run so the preview reports exactly what a real run would do.
+      result = guard;
+    } else if (dryRun) {
+      result = { ok: true, dryRun: true };
+    } else if (action === 'delete') {
+      // Default behavior is safe delete via OS recycle bin/trash.
+      result = forceDelete
+        ? { ...(isDir ? deleteDir(item.path) : deleteFile(item.path)), method: 'permanent' }
+        : { ...(await trashPath(item.path)), method: 'trash' };
+    } else if (action === 'move') {
+      if (!destRoot) {
+        result = { ok: false, reason: 'No destination drive set' };
+      } else {
+        result = { ...movePath(item.path, destRoot, isDir), method: 'move' };
+      }
+    } else {
+      result = { ok: false, reason: 'Unknown action: ' + action };
+    }
+
+    report(item, result);
   }
 
   return { done, skipped };
