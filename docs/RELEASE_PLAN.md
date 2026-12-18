@@ -1,93 +1,23 @@
-# Release Plan (npm via GitHub Actions)
+# npm release process
 
-This is the exact plan to publish without local npm login.
+Vazr uses npm Trusted Publishing with GitHub Actions. The workflow stages the package for approval by a maintainer.
 
-## Do This Now (6 Steps)
+## Trusted publisher
 
-1. Create an npm Automation token from npmjs.com.
-2. Add it as GitHub repo secret named `NPM_TOKEN`.
-3. Merge your release branch to `main`.
-4. Confirm `package.json` version is the one you want to publish.
-5. Push matching tag (`vX.Y.Z`) to trigger publish.
-6. Verify publish with `npm view @lechakrawarthy/vazr version`.
+In the npm settings for `@lechakrawarthy/vazr`, add a GitHub Actions trusted publisher with owner `lechakrawarthy`, repository `vazr`, and workflow file `publish.yml`. Leave direct publishing and dist-tag management unchecked. The workflow uses OIDC with the `id-token: write` permission.
 
-## Goal
+## Release
 
-Publish `@lechakrawarthy/vazr` from GitHub Actions using `NPM_TOKEN`.
+1. Update the package version and changelog on the release branch. Verify that the tests pass.
+2. Push a matching version tag, such as `v1.6.3`. The Publish workflow runs tests and stages the package. Running the workflow on a branch previews the package contents.
+3. Review the version under **Staged Packages** on npmjs.com and approve it with two-factor authentication.
+4. Verify that the expected version is published and that npm shows its provenance.
 
-## Prerequisites
-
-1. You have admin/maintainer access to this GitHub repository.
-2. You can create an npm automation token for the package owner account.
-3. Branch `fix/cli-option-runs` has the release automation changes.
-
-## One-Time Setup Plan
-
-1. Create npm automation token:
-- npmjs.com -> account avatar -> Access Tokens -> Generate New Token -> Automation
-- Copy the token value.
-
-2. Add GitHub repository secret:
-- GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret
-- Name: `NPM_TOKEN`
-- Secret: paste npm automation token
-- Save
-
-3. Validate workflow exists:
-- Check file: `.github/workflows/publish.yml`
-- It supports tag trigger (`v*`) and manual trigger.
-
-## Release Execution Plan
-
-### Option A: Tag-based publish (recommended)
-
-1. Ensure release branch is merged to `main`.
-2. Confirm version in `package.json` is the target version (example `1.3.1`).
-3. Create and push tag:
-
-```bash
-git checkout main
-git pull origin main
-git tag v1.3.1
-git push origin v1.3.1
+```sh
+npm view @lechakrawarthy/vazr dist-tags.latest
+npm view @lechakrawarthy/vazr@1.6.3 dist.attestations --json
 ```
 
-4. Observe workflow run:
-- GitHub -> Actions -> Publish
-- Confirm steps pass: install, test, tag-version check, publish
+If staging fails, check the workflow file name and repository in the npm trusted publisher settings. If the package is already staged, review that entry before retrying.
 
-5. Verify npm:
-
-```bash
-npm view @lechakrawarthy/vazr version
-```
-
-### Option B: Manual workflow run
-
-1. GitHub -> Actions -> Publish workflow
-2. Click Run workflow
-3. Choose `main` branch
-4. Click Run workflow
-5. Verify published version on npm
-
-## Rollback / Failure Plan
-
-1. If workflow fails before publish:
-- Fix issue on branch
-- Re-run workflow
-
-2. If wrong version/tag mismatch:
-- Update `package.json` version or push the correct tag
-- Run again
-
-3. If npm publish is rejected (auth/permission):
-- Recheck `NPM_TOKEN` scope/account
-- Ensure token belongs to package owner/org with publish rights
-
-## Quick Checklist
-
-- [ ] `NPM_TOKEN` exists in GitHub secrets
-- [ ] Version bumped in `package.json`
-- [ ] Branch merged to `main`
-- [ ] Publish workflow completed successfully
-- [ ] npm shows new version
+See [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) and [staged publishing](https://docs.npmjs.com/staged-publishing/).
