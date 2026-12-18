@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] (2026-12-18)
+
+### Fixed
+- Send selected Windows files to the Recycle Bin in batches. In a test with 300 disposable files, cleanup took 5.1 seconds instead of 169 seconds.
+- Report the outcome of each file when part of a batch fails.
+- Stop starting new cleanup work on Ctrl+C and save completed operations to history.
+
 ## [1.6.1] (2026-12-17)
 
 ### Fixed
