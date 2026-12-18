@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 
 const { execute, movePath, deleteFile, deleteDir } = require('../src/executor');
+const { recycleWindowsFiles } = require('../src/windows-trash');
 
 function tmpDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'vazr-executor-test-'));
@@ -160,4 +161,81 @@ test('execute reports how each item was handled and where a move landed', async 
   await execute([{ path: src, size: 5 }], 'move', false, { destRoot: dest, onItem: ({ result }) => seen.push(result) });
   assert.equal(seen[0].method, 'move');
   assert.ok(seen[0].dest && fs.existsSync(seen[0].dest), 'result.dest should point at the moved file');
+});
+
+test('recycles files in bounded batches and never submits a protected or missing path', async (t) => {
+  const dir = tmpDir();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const files = Array.from({ length: 401 }, (_, index) => writeFile(dir, `file [${index}].txt`));
+  const protectedFile = writeFile(dir, 'protected.txt');
+  const missing = path.join(dir, 'missing.txt');
+  const items = [...files, protectedFile, missing].map(file => ({ path: file }));
+  const batches = [];
+  const reports = [];
+
+  await recycleWindowsFiles(items, {
+    checkRemovable: file => ({ ok: file !== protectedFile }),
+    recycle: async paths => {
+      batches.push(paths);
+      for (const file of paths) fs.unlinkSync(file);
+    },
+    report: (item, result) => reports.push({ item, result }),
+  });
+
+  assert.equal(batches.flat().length, 401);
+  assert.ok(batches.every(batch => batch.length <= 200));
+  assert.deepEqual(batches.flat(), files);
+  assert.deepEqual(reports.map(({ item }) => item), items);
+  assert.ok(reports.slice(0, 401).every(({ result }) => result.ok && result.method === 'trash'));
+  assert.ok(reports.slice(401).every(({ result }) => !result.ok));
+  assert.ok(fs.existsSync(protectedFile));
+});
+
+test('a partially failed recycle batch retries only files still present', async (t) => {
+  const dir = tmpDir();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const files = ['first.txt', 'locked.txt', 'last.txt'].map(name => writeFile(dir, name));
+  const [first, locked, last] = files;
+  const reports = new Map();
+  const calls = [];
+
+  await recycleWindowsFiles(files.map(file => ({ path: file })), {
+    checkRemovable: () => ({ ok: true }),
+    recycle: async paths => {
+      calls.push(paths);
+      for (const file of paths) {
+        if (file === locked) throw new Error('file is busy');
+        fs.unlinkSync(file);
+      }
+    },
+    report: (item, result) => reports.set(item.path, result),
+  });
+
+  assert.deepEqual(calls, [files, [locked], [last]]);
+  assert.equal(reports.get(first).ok, true);
+  assert.deepEqual(reports.get(locked), { ok: false, reason: 'file is busy' });
+  assert.equal(reports.get(last).ok, true);
+  assert.ok(fs.existsSync(locked));
+});
+
+test('cancelling a recycle batch reports completed files and leaves the next batch alone', async (t) => {
+  const dir = tmpDir();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const files = Array.from({ length: 201 }, (_, index) => writeFile(dir, `${index}.txt`));
+  const controller = new AbortController();
+  const reports = [];
+
+  await recycleWindowsFiles(files.map(file => ({ path: file })), {
+    signal: controller.signal,
+    checkRemovable: () => ({ ok: true }),
+    recycle: async paths => {
+      for (const file of paths) fs.unlinkSync(file);
+      controller.abort();
+    },
+    report: (item, result) => reports.push({ item, result }),
+  });
+
+  assert.ok(reports.length > 0 && reports.length <= 200);
+  assert.ok(reports.every(({ result }) => result.ok));
+  assert.ok(fs.existsSync(files.at(-1)));
 });
