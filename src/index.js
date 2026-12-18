@@ -95,7 +95,7 @@ async function resolveDestinationTarget(initialTarget) {
  * or the ones vazr pre-selects within a --profile, prints what it did, and records
  * the run so `vazr undo` works. Sets exit code 2 if any item could not be processed.
  */
-async function runUnattended(categories, { destRoot, destAvailable, dryRun, logger, version, onlyKeys }) {
+async function runUnattended(categories, { destRoot, destAvailable, dryRun, logger, version, onlyKeys, signal }) {
   const selection = onlyKeys
     ? new Set(categories.filter(c => c.count > 0 && onlyKeys.includes(c.key)).map(c => c.key))
     : defaultSelection(categories);
@@ -117,8 +117,15 @@ async function runUnattended(categories, { destRoot, destAvailable, dryRun, logg
   }
 
   const journal = history.createJournal();
-  const totals = await runPlan(plan, { destRoot, dryRun, forceDelete: false, logger, journal });
-  const runId = dryRun ? null : history.saveRun(journal, { version, destRoot, unattended: true });
+  const totals = await runPlan(plan, { destRoot, dryRun, forceDelete: false, logger, journal, signal });
+  const cancelled = signal.aborted;
+  const runId = dryRun ? null : history.saveRun(journal, { version, destRoot, unattended: true, cancelled });
+  if (cancelled) {
+    say(`vazr: cleanup stopped, ${totals.done} done, ${totals.skipped} skipped${runId ? ' (run ' + runId + ')' : ''}`);
+    logger.info('cleanup_cancelled_sigint', { ...totals, runId, unattended: true });
+    process.exitCode = 130;
+    return;
+  }
   const freed = plan.reduce((s, p) => s + p.size, 0);
 
   say(`${dryRun ? 'dry run: ' : ''}${totals.done} done, ${totals.skipped} skipped, ~${fmtBytes(freed)}${runId ? '  (run ' + runId + ')' : ''}`);
@@ -183,6 +190,7 @@ async function run(options = {}) {
   });
 
   const screen = new Screen();
+  let cleanupController;
 
   // Graceful cleanup on forced exit — restores terminal state regardless of which
   // phase is active (scan, review, execute). Safe to call multiple times.
@@ -195,6 +203,10 @@ async function run(options = {}) {
   };
   process.on('exit', exitCleanup);
   process.on('SIGINT', () => {
+    if (cleanupController) {
+      cleanupController.abort();
+      return;
+    }
     exitCleanup();
     logger.info('cleanup_cancelled_sigint');
     process.exit(0);
@@ -380,7 +392,8 @@ async function run(options = {}) {
 
   // ── Unattended mode (--yes): clean exactly the pre-selection ───
   if (assumeYes) {
-    return runUnattended(visibleCategories, { destRoot, destAvailable, dryRun, logger, version, onlyKeys });
+    cleanupController = new AbortController();
+    return runUnattended(visibleCategories, { destRoot, destAvailable, dryRun, logger, version, onlyKeys, signal: cleanupController.signal });
   }
 
   // All empty?
@@ -441,18 +454,41 @@ async function run(options = {}) {
   process.stdout.write(ESC.altOn + ESC.hideCursor);
 
   const journal = history.createJournal();
+  cleanupController = new AbortController();
+  const { signal } = cleanupController;
+  let lastDraw = 0;
   const totals = await runPlan(plan, {
     destRoot,
     dryRun,
     forceDelete,
     logger,
     journal,
+    signal,
     onProgress: (label, action, done, total) => {
+      const now = Date.now();
+      if (done !== 1 && done !== total && now - lastDraw < 80) return;
+      lastDraw = now;
       screen.renderExecute(version, label, action, done, total);
-      if (done === total) screen.flush();
-      else screen.tick();
+      screen.flush();
     },
   });
+
+  let runId = null;
+  if (!dryRun) {
+    try {
+      runId = history.saveRun(journal, { version, destRoot, cancelled: signal.aborted });
+    } catch (err) {
+      logger.warn('history_write_failed', { reason: err.message });
+    }
+  }
+  cleanupController = null;
+  if (signal.aborted) {
+    exitCleanup();
+    console.log(`  Cleanup stopped. ${totals.done} done, ${totals.skipped} skipped${runId ? ' (run ' + runId + ')' : ''}.`);
+    logger.info('cleanup_cancelled_sigint', { ...totals, runId });
+    process.exitCode = 130;
+    return;
+  }
 
   // ── DONE ──────────────────────────────────────────────────────
   screen.renderDone(
@@ -470,14 +506,6 @@ async function run(options = {}) {
 
   process.stdout.write(ESC.altOff + ESC.showCursor);
 
-  let runId = null;
-  if (!dryRun) {
-    try {
-      runId = history.saveRun(journal, { version, destRoot });
-    } catch (err) {
-      logger.warn('history_write_failed', { reason: err.message });
-    }
-  }
   if (runId && totals.moved > 0) {
     console.log('\n  ' + tok.muted('Changed your mind? ') + chalk.cyan('vazr undo') + tok.muted(' moves everything back.'));
   }

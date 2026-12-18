@@ -66,3 +66,29 @@ test('runPlan executes only the planned items', async () => {
   assert.ok(fs.existsSync(keep), 'excluded item must survive');
   assert.ok(!fs.existsSync(drop));
 });
+
+test('runPlan leaves later categories untouched and records completed items on cancellation', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vazr-plan-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const controller = new AbortController();
+  const recorded = [];
+  const files = ['done.tmp', 'later.tmp'].map(name => {
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, name);
+    return file;
+  });
+  const plan = files.map(file => ({
+    key: 'temp', label: 'Temp', action: 'delete', isDir: false, items: [{ path: file }],
+  }));
+
+  const totals = await runPlan(plan, {
+    forceDelete: true,
+    signal: controller.signal,
+    journal: { record: item => recorded.push(item.path) },
+    onProgress: () => controller.abort(),
+  });
+
+  assert.deepEqual(totals, { done: 1, skipped: 0, moved: 0 });
+  assert.deepEqual(recorded, [files[0]]);
+  assert.ok(fs.existsSync(files[1]));
+});

@@ -2,9 +2,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const _trashModule = require('trash');
-const trash = _trashModule.default || _trashModule;
 const platform = require('./platform');
+const { recycleWindowsFiles } = require('./windows-trash');
+
+async function trash(paths) {
+  const { default: recycle } = await import('trash');
+  return recycle(paths, { glob: false });
+}
 
 function ensureDir(dirPath) {
   if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
@@ -95,16 +99,37 @@ async function trashPath(targetPath) {
  * @param {Array<{path: string, size: number}>} items
  * @param {'delete' | 'move'} action
  * @param {boolean} isDir - Whether items are directories
- * @param {{ destRoot?: string, dryRun?: boolean, forceDelete?: boolean, logger?: object, onItem?: (r: object) => void }} opts
+ * @param {{ destRoot?: string, dryRun?: boolean, forceDelete?: boolean, logger?: object, onItem?: (r: object) => void, signal?: AbortSignal }} opts
  * @returns {Promise<{ done: number, skipped: number }>}
  */
 async function execute(items, action, isDir, opts = {}) {
-  const { destRoot, dryRun = false, forceDelete = false, logger, onItem } = opts;
+  const { destRoot, dryRun = false, forceDelete = false, logger, onItem, signal } = opts;
   let done = 0; let skipped = 0;
 
   const checkRemovable = platform.makeRemovableCheck();
 
+  function report(item, result) {
+    if (result.ok) done++;
+    else skipped++;
+
+    if (logger && !result.ok) {
+      logger.warn('item_failed', {
+        path: item.path,
+        action,
+        reason: result.reason || 'unknown',
+      });
+    }
+
+    if (onItem) onItem({ item, result, done, skipped });
+  }
+
+  if (process.platform === 'win32' && action === 'delete' && !isDir && !dryRun && !forceDelete) {
+    await recycleWindowsFiles(items, { checkRemovable, recycle: trash, report, signal });
+    return { done, skipped };
+  }
+
   for (const item of items) {
+    if (signal?.aborted) break;
     let result;
     const guard = checkRemovable(item.path);
 
@@ -128,18 +153,7 @@ async function execute(items, action, isDir, opts = {}) {
       result = { ok: false, reason: 'Unknown action: ' + action };
     }
 
-    if (result.ok) done++;
-    else skipped++;
-
-    if (logger && !result.ok) {
-      logger.warn('item_failed', {
-        path: item.path,
-        action,
-        reason: result.reason || 'unknown',
-      });
-    }
-
-    if (onItem) onItem({ item, result, done, skipped });
+    report(item, result);
   }
 
   return { done, skipped };
