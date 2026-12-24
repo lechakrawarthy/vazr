@@ -12,22 +12,26 @@
   "bugs": {
     "url": "https://github.com/lechakrawarthy/vazr/issues"
   },
-  "keywords": [
+   "keywords": [
     "disk",
     "cleanup",
     "storage",
     "node_modules",
     "tui",
     "cli",
+    "cross-platform",
     "cache",
     "temp",
     "npkill",
     "interactive",
     "disk-usage",
     "file-cleanup",
+    "free-space",
+    "junk-files",
     "developer-tools",
     "workspace-cleaner",
-    "profiles"
+    "profiles",
+    "recycle-bin"
   ],
   "engines": {
     "node": ">=18.0.0"
